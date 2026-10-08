@@ -1,0 +1,38 @@
+{
+  "name": "@saas/auth",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "default": "./src/client.ts"
+    },
+    "./permissions": {
+      "types": "./src/permissions.ts",
+      "default": "./src/permissions.ts"
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.4.0",
+    "@saas/billing": "workspace:*",
+    "@saas/db": "workspace:*",
+    "@saas/email": "workspace:*",
+    "@saas/security": "workspace:*",
+    "better-auth": "^1.4.0",
+    "drizzle-orm": "^0.44.5"
+  },
+  "devDependencies": {
+    "@saas/config": "workspace:*",
+    "@types/node": "^24.7.0",
+    "typescript": "5.9.3"
+  }
+}

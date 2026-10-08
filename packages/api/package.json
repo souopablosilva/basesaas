@@ -1,0 +1,32 @@
+{
+  "name": "@saas/api",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@saas/auth": "workspace:*",
+    "@saas/billing": "workspace:*",
+    "@saas/db": "workspace:*",
+    "@saas/email": "workspace:*",
+    "@saas/security": "workspace:*",
+    "@trpc/server": "^11.6.0",
+    "drizzle-orm": "^0.44.5",
+    "superjson": "^1.13.3",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@saas/config": "workspace:*",
+    "@types/node": "^24.7.0",
+    "typescript": "5.9.3"
+  }
+}

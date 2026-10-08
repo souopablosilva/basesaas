@@ -1,0 +1,9 @@
+---
+description: LGPD, consentimento e exclusão
+globs: packages/api/src/privacy.ts,apps/web/app/(auth)/sign-up/**,apps/web/app/(app)/app/settings/profile/**
+alwaysApply: false
+---
+
+- Signup grava consents `terms` + `privacy` (marketing opcional). IP só em hash.
+- Exclusão anonimiza; recusa se o usuário ainda é owner. Não apagar workspace de terceiros.
+- Não logar e-mail em claro. Ver `docs/lgpd.md`.

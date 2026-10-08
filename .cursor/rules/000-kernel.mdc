@@ -1,0 +1,13 @@
+---
+description: Kernel BaseSaaS — mapa e proibições
+alwaysApply: true
+---
+
+Leia AGENTS.md. Kernel clonável: auth, tenancy, billing, e-mail, landing. Domínio do produto copia `notes`.
+
+- `apps/web` Next 16 App Router; API em `packages/api` (tRPC). Sem `server/` na raiz.
+- Postgres 17 + Drizzle. Sem MySQL. IDs uuid.
+- Não reintroduzir Manus (`template.json`, `server/_core`, `vite-plugin-manus-runtime`, `*.manus.computer`).
+- Não vendorar stripe-kit. `packages/billing` fala com a SDK Stripe.
+- Secrets só em env. `/platform` liga provedores já configurados.
+- `pnpm check` e `pnpm test` têm que passar.

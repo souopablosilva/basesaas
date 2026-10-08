@@ -1,0 +1,10 @@
+{
+  "extends": "@saas/config/tsconfig.next.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "next-env.d.ts", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "e2e", "playwright.config.ts"]
+}

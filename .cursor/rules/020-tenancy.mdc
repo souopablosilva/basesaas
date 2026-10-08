@@ -1,0 +1,12 @@
+---
+description: Isolamento multi-tenant
+globs: packages/db/**,packages/api/**
+alwaysApply: true
+---
+
+- Toda tabela de domínio tem `organizationId` NOT NULL + FK + índice `(organizationId, …)`.
+- `organizationId` de autorização sai da sessão (`activeOrganizationId`) ou da linha `support_sessions`. Nunca do body/query.
+- Routers tRPC autenticados não aceitam `organizationId` no input Zod.
+- IDs de recurso (noteId) sempre filtrados com o scope. `getById(id)` sem org é proibido.
+- Support: `membership = null`, `supportReadOnly = true`; writes → FORBIDDEN. Não chamar `setActive`.
+- Teste de isolamento é critério de aceite de tabela nova.

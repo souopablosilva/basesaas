@@ -1,0 +1,12 @@
+---
+description: Billing, PIX e entitlements
+globs: packages/billing/**,apps/web/app/api/stripe/**
+alwaysApply: true
+---
+
+- Sujeito = organizationId. Webhook resolve só `metadata.billing_subject_id`.
+- Cartão: Checkout subscription + prices `STRIPE_PRICE_*`. PIX: mode payment, growth/scale, `STRIPE_PRICE_*_PIX`, grant 1 ano, `stripeSubscriptionId = null`.
+- Ledger: INSERT ON CONFLICT DO NOTHING + SELECT FOR UPDATE. Já processed → 200. Apply throw → failed + 500.
+- Trial com `currentPeriodEndsAt` null não vira past_due (D22).
+- Writes de domínio: `tenantWriteProcedure` + `requireWithinLimit` / `requireEntitlement`.
+- Portal recusa sem Customer e recusa plano PIX (sem subscription).

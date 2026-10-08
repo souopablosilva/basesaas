@@ -1,0 +1,17 @@
+node_modules
+.turbo
+.next
+dist
+out
+.vercel
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage
+test-results
+playwright-report
+.pnpm-store
+.artifacts
+*.tsbuildinfo

@@ -1,0 +1,42 @@
+{
+  "name": "@saas/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --turbopack --port 3000 --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "check": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@saas/api": "workspace:*",
+    "@saas/auth": "workspace:*",
+    "@saas/billing": "workspace:*",
+    "@saas/env": "workspace:*",
+    "@saas/security": "workspace:*",
+    "@tanstack/react-query": "^5.90.2",
+    "@trpc/client": "^11.6.0",
+    "@trpc/react-query": "^11.6.0",
+    "@trpc/server": "^11.6.0",
+    "better-auth": "^1.4.0",
+    "dotenv": "^17.2.2",
+    "next": "16.3.4",
+    "next-themes": "^0.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "superjson": "^1.13.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@saas/config": "workspace:*",
+    "@saas/db": "workspace:*",
+    "drizzle-orm": "^0.44.5",
+    "@types/node": "^24.7.0",
+    "@types/react": "^19.2.1",
+    "@types/react-dom": "^19.2.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,13 @@
+---
+description: Secure by design (D24)
+globs: apps/web/**,packages/security/**,packages/api/**,packages/auth/**
+alwaysApply: true
+---
+
+- `proxy.ts` só vê presença de cookie e aplica headers. Sem authz, sem I/O.
+- Cookie de sessão e de support: httpOnly, SameSite=Lax, Secure em prod. Proibido SameSite=None.
+- Support cookie `saas_support_session` carrega o UUID da linha, nunca o org id.
+- `tenantProcedure` e `platformProcedure` usam `getSession({ query: { disableCookieCache: true } })`.
+- Webhook: corpo cru + HMAC antes de JSON. Checkout success não libera plano.
+- Headers só via `@saas/security`. Dev escuta `127.0.0.1`.
+- APP_URL público é https (localhost é a exceção HTTP).
