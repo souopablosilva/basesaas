@@ -152,6 +152,7 @@ body {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -165,6 +166,11 @@ h1 {
 h2 {
   font-size: 1.05rem;
   letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
 }
 
 a {
@@ -195,11 +201,102 @@ main.wide {
 }
 
 .hero {
-  padding: 1.5rem 0 0.25rem;
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding: 2.5rem 0 1rem;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: 1.2fr 1fr;
+  }
 }
 
 .hero h1 {
   font-size: clamp(2.2rem, 5vw, 3.4rem);
+}
+
+.hero > .stack {
+  gap: 1.1rem;
+}
+
+.terminal {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #101014;
+  color: #e4e4e7;
+  box-shadow: var(--shadow);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.terminal p {
+  white-space: nowrap;
+}
+
+.terminal span {
+  color: #71717a;
+  user-select: none;
+}
+
+.terminal .muted {
+  color: #71717a;
+  font-size: 0.8rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step-number {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+.stack-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack-list li {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.coffee {
+  justify-items: center;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
 }
 
 nav.shell {
@@ -316,6 +413,17 @@ button,
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+button:not([disabled]):hover,
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
 }
 
 button[disabled] {
@@ -381,6 +489,18 @@ form.stack,
   border-radius: 0.9rem;
   background: var(--surface);
   box-shadow: var(--shadow);
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease;
+}
+
+.plan:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--text) 22%, var(--line));
+}
+
+details.plan:hover {
+  transform: none;
 }
 
 .plan ul {
@@ -390,7 +510,8 @@ form.stack,
 
 .marketing-footer {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   max-width: 68rem;
   margin: 0 auto;
   padding: 0 1.25rem 3rem;

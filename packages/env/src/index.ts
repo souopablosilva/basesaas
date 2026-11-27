@@ -26,6 +26,7 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().min(3).default("onboarding@resend.dev"),
   EMAIL_ENABLED: z.enum(["true", "false"]).optional(),
   EMAIL_PROVIDER: z.enum(["log", "resend", "smtp"]).optional(),
+  COFFEE_URL: z.url().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -43,6 +44,7 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     EMAIL_FROM: emptyToUndefined(source.EMAIL_FROM),
     EMAIL_ENABLED: emptyToUndefined(source.EMAIL_ENABLED) as "true" | "false" | undefined,
     EMAIL_PROVIDER: emptyToUndefined(source.EMAIL_PROVIDER) as "log" | "resend" | "smtp" | undefined,
+    COFFEE_URL: emptyToUndefined(source.COFFEE_URL),
   });
 }
 
