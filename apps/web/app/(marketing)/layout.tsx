@@ -13,7 +13,6 @@ export default async function MarketingLayout({ children }: { children: ReactNod
           <Link className="brand" href="/">
             {env.APP_NAME}
           </Link>
-          <Link href="/pricing">Planos</Link>
           <Link href="/#faq">Perguntas</Link>
         </div>
         <div className="nav-actions">
