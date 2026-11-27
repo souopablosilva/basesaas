@@ -126,6 +126,31 @@ export const twoFactors = pgTable(
   ],
 );
 
+export const passkeys = pgTable(
+  "passkeys",
+  {
+    id: uuid("id")
+      .default(sql`pg_catalog.gen_random_uuid()`)
+      .primaryKey(),
+    name: text("name"),
+    publicKey: text("public_key").notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    credentialID: text("credential_id").notNull(),
+    counter: integer("counter").notNull(),
+    deviceType: text("device_type").notNull(),
+    backedUp: boolean("backed_up").notNull(),
+    transports: text("transports"),
+    createdAt: timestamp("created_at").defaultNow(),
+    aaguid: text("aaguid"),
+  },
+  (table) => [
+    uniqueIndex("passkeys_credentialId_uidx").on(table.credentialID),
+    index("passkeys_userId_idx").on(table.userId),
+  ],
+);
+
 export const organizations = pgTable("organizations", {
   id: uuid("id")
     .default(sql`pg_catalog.gen_random_uuid()`)
@@ -201,6 +226,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
   twoFactors: many(twoFactors),
+  passkeys: many(passkeys),
   members: many(members),
   invitations: many(invitations),
 }));
@@ -222,6 +248,13 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 export const twoFactorsRelations = relations(twoFactors, ({ one }) => ({
   user: one(users, {
     fields: [twoFactors.userId],
+    references: [users.id],
+  }),
+}));
+
+export const passkeysRelations = relations(passkeys, ({ one }) => ({
+  user: one(users, {
+    fields: [passkeys.userId],
     references: [users.id],
   }),
 }));

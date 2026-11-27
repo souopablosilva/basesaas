@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.2",
     "@saas/api": "workspace:*",
     "@saas/auth": "workspace:*",
     "@saas/billing": "workspace:*",
@@ -33,10 +34,10 @@
     "@playwright/test": "^1.55.0",
     "@saas/config": "workspace:*",
     "@saas/db": "workspace:*",
-    "drizzle-orm": "^0.44.5",
     "@types/node": "^24.7.0",
     "@types/react": "^19.2.1",
     "@types/react-dom": "^19.2.1",
+    "drizzle-orm": "^0.44.5",
     "typescript": "5.9.3"
   }
 }

@@ -3,6 +3,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { adminAc, defaultRoles } from "better-auth/plugins/admin/access";
 import { admin as adminPlugin, emailOTP, magicLink, organization, twoFactor } from "better-auth/plugins";
+import { passkey } from "@better-auth/passkey";
 import { eq } from "drizzle-orm";
 import { APIError } from "better-auth/api";
 import {
@@ -31,6 +32,14 @@ async function assertMemberSeat(organizationId: string) {
 
 const appName = process.env.APP_NAME ?? "BaseSaaS";
 const appUrl = process.env.BETTER_AUTH_URL ?? process.env.APP_URL ?? "http://localhost:3000";
+const appHostname = new URL(appUrl).hostname;
+// WebAuthn rejeita IP literal como rpID; em dev local o acesso é via localhost.
+const passkeyRpId = /^\d+\.\d+\.\d+\.\d+$/.test(appHostname) || appHostname === "::1" ? "localhost" : appHostname;
+const passkeyOrigins = [
+  appUrl,
+  appUrl.replace("localhost", "127.0.0.1"),
+  appUrl.replace("127.0.0.1", "localhost"),
+].filter((value, index, all) => all.indexOf(value) === index);
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const isProd = process.env.NODE_ENV === "production";
 const secureCookies = usesSecureCookies(appUrl);
@@ -99,6 +108,11 @@ export const auth = betterAuth({
   },
   plugins: [
     twoFactor({ issuer: appName }),
+    passkey({
+      rpID: passkeyRpId,
+      rpName: appName,
+      origin: passkeyOrigins,
+    }),
     emailOTP({
       otpLength: 6,
       expiresIn: 60 * 5,

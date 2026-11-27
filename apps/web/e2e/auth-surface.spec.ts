@@ -83,7 +83,7 @@ test("organization switcher stays after refresh", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByLabel("E-mail").fill("dev@example.com");
   await page.getByLabel("Senha").fill(TEST_PASSWORD);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL(/\/app$/);
   const org = page.getByLabel("Organização");
   await expect(org).toBeVisible();
@@ -117,7 +117,7 @@ test("two-factor setup is confirmed in session and required on the next sign-in"
   await page.waitForURL(/\/sign-in/);
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(TEST_PASSWORD);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL(/\/two-factor/);
   await page.getByLabel("Código").fill(await totpFromBase32(secret));
   await page.getByRole("button", { name: "Continuar" }).click();
@@ -133,7 +133,7 @@ test("two-factor setup is confirmed in session and required on the next sign-in"
   await page.waitForURL(/\/sign-in/);
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(TEST_PASSWORD);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL(/\/app$/);
   await expect(page).not.toHaveURL(/two-factor/);
 });

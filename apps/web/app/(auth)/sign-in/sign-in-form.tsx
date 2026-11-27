@@ -118,6 +118,21 @@ function SignInFields({ googleEnabled }: { googleEnabled: boolean }) {
     await authClient.signIn.social({ provider: "google", callbackURL: callbackUrl });
   }
 
+  async function passkeySignIn() {
+    setPending(true);
+    setError(null);
+    setNotice(null);
+    const { data, error: passkeyError } = await authClient.signIn.passkey();
+    setPending(false);
+    if (passkeyError) {
+      setError(passkeyError.message ?? "Não foi possível entrar com passkey.");
+      return;
+    }
+    if (leavesForTwoFactor(data)) return;
+    router.push(callbackUrl);
+    router.refresh();
+  }
+
   const signUpHref = `/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}`;
 
   return (
@@ -155,6 +170,9 @@ function SignInFields({ googleEnabled }: { googleEnabled: boolean }) {
       {error ? <p className="error">{error}</p> : null}
       <p className="auth-or">ou</p>
       <div className="auth-alt">
+        <button type="button" className="ghost" disabled={pending} onClick={() => void passkeySignIn()}>
+          Entrar com passkey
+        </button>
         <button type="button" className="ghost" disabled={pending || !email} onClick={() => void sendCode()}>
           Receber código
         </button>

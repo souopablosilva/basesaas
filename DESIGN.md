@@ -77,7 +77,7 @@ Arki cobre o mesmo problema (login, PIX, tenancy, e-mail, landing, docs para Cur
 - 40 temas; marketplace; venda do kit.
 - AbacatePay como caminho obrigatório.
 - Apps de exemplo estilo Arki (gerenciador de eventos, chat IA).
-- Domínio customizado por tenant, SSO/SAML/SCIM, passkeys (plugin existe; fica para v1.1 se barato).
+- Domínio customizado por tenant, SSO/SAML/SCIM.
 - Himetrica, Umami, GA4 como dependência dura (PostHog opcional; Sentry sim).
 - Microserviço central de pagamentos.
 - Inventar outro `localAuth.ts` (scrypt+jose) se Better Auth cobrir orgs/2FA/OAuth/magic link.
@@ -424,7 +424,9 @@ export const auth = betterAuth({
 - Hooks `afterCreateOrganization` para provisionar trial local (sem Customer Stripe).
 - `activeOrganizationId` na sessão. Switch só via `organization.setActive`.
 
-**Não usamos no v1:** teams internas do plugin, dynamic access control, SSO/SCIM, passkeys.
+**Não usamos no v1:** teams internas do plugin, dynamic access control, SSO/SCIM.
+
+Passkeys (WebAuthn) entraram na v1.1 via `@better-auth/passkey`: registro e remoção em `/app/settings/profile`, login sem senha em `/sign-in`. A tabela `passkeys` segue o schema do plugin; `rpID`/`origin` derivam de `APP_URL`.
 
 #### Fluxo de login com 2FA
 
