@@ -9,4 +9,6 @@ Leia `AGENTS.md` antes de editar. Este repositório é o kernel clonável (BaseS
 - stripe-kit não é dependência. Billing vive em `packages/billing`.
 - `pnpm check` e `pnpm test` precisam passar. UI: verificar no browser quando o fluxo for visível.
 
+Skills de procedimento: `skills/`. O índice está em `AGENTS.md`.
+
 Docs: `docs/deploy-railway.md`, `docs/lgpd.md`, `docs/platform.md`, `DESIGN.md`.

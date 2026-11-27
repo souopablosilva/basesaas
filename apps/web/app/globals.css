@@ -48,6 +48,97 @@ html.light {
   color-scheme: light;
 }
 
+:root[data-palette="forest"] {
+  --bg: #f3f6f1;
+  --surface: #ffffff;
+  --text: #142218;
+  --muted: #3e5344;
+  --line: #d5e2d6;
+  --primary: #1f4d32;
+  --primary-text: #f4faf6;
+  --danger: #9f2d22;
+  --danger-bg: #fdecea;
+  --shadow: 0 1px 2px rgb(20 34 24 / 6%), 0 8px 24px rgb(20 34 24 / 5%);
+}
+
+:root[data-palette="ocean"] {
+  --bg: #f2f6fb;
+  --surface: #ffffff;
+  --text: #122033;
+  --muted: #3d5168;
+  --line: #d3dfec;
+  --primary: #1e3a5f;
+  --primary-text: #f4f8fc;
+  --danger: #9f2d22;
+  --danger-bg: #fdecea;
+  --shadow: 0 1px 2px rgb(18 32 51 / 6%), 0 8px 24px rgb(18 32 51 / 5%);
+}
+
+html.dark[data-palette="forest"] {
+  --bg: #0d1610;
+  --surface: #17241b;
+  --text: #f3faf5;
+  --muted: #b7c9bb;
+  --line: #2c4334;
+  --primary: #b7e4c7;
+  --primary-text: #102117;
+  --danger: #fda29b;
+  --danger-bg: #3f1d1d;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+}
+
+html.dark[data-palette="ocean"] {
+  --bg: #0c1420;
+  --surface: #152033;
+  --text: #f4f8fc;
+  --muted: #b7c6d8;
+  --line: #2a3d56;
+  --primary: #c5daf5;
+  --primary-text: #102033;
+  --danger: #fda29b;
+  --danger-bg: #3f1d1d;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="forest"]:not(.light) {
+    --bg: #0d1610;
+    --surface: #17241b;
+    --text: #f3faf5;
+    --muted: #b7c9bb;
+    --line: #2c4334;
+    --primary: #b7e4c7;
+    --primary-text: #102117;
+    --danger: #fda29b;
+    --danger-bg: #3f1d1d;
+    color-scheme: dark;
+  }
+
+  :root[data-palette="ocean"]:not(.light) {
+    --bg: #0c1420;
+    --surface: #152033;
+    --text: #f4f8fc;
+    --muted: #b7c6d8;
+    --line: #2a3d56;
+    --primary: #c5daf5;
+    --primary-text: #102033;
+    --danger: #fda29b;
+    --danger-bg: #3f1d1d;
+    color-scheme: dark;
+  }
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+details.plan p {
+  margin-top: 0.7rem;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -96,6 +187,11 @@ main,
 
 main.wide {
   max-width: 68rem;
+}
+
+.app-shell main {
+  width: 100%;
+  max-width: none;
 }
 
 .hero {
@@ -350,6 +446,14 @@ select {
   color: var(--muted);
   font-size: 0.92rem;
   font-weight: 400;
+}
+
+.metric-value {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
 }
 
 .usage {

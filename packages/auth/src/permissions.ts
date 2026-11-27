@@ -25,3 +25,30 @@ export const owner = ac.newRole({
   note: ["create", "read", "update", "delete"],
   billing: ["manage"],
 });
+
+export const finance = ac.newRole({
+  ...memberAc.statements,
+  note: ["create", "read", "update", "delete"],
+  billing: ["manage"],
+});
+
+export function canManageOrg(role: string | null | undefined) {
+  return role === "owner" || role === "admin";
+}
+
+export function canManageBilling(role: string | null | undefined) {
+  return role === "owner" || role === "admin" || role === "finance";
+}
+
+export function roleLabel(role: string | null | undefined) {
+  if (role === "owner") return "Proprietário";
+  if (role === "admin") return "Admin";
+  if (role === "finance") return "Financeiro";
+  return "Membro";
+}
+
+export const ASSIGNABLE_ROLES = [
+  { id: "member", label: "Membro" },
+  { id: "finance", label: "Financeiro" },
+  { id: "admin", label: "Admin" },
+] as const;

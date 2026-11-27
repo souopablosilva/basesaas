@@ -20,7 +20,13 @@ function withSecurityHeaders(response: NextResponse) {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if ((pathname.startsWith("/app") || pathname.startsWith("/platform")) && !hasSessionCookie(request)) {
+  if (pathname === "/platform" || pathname.startsWith("/platform/")) {
+    const next = new URL(pathname.replace(/^\/platform/, "/admin"), request.url);
+    next.search = request.nextUrl.search;
+    return withSecurityHeaders(NextResponse.redirect(next, 308));
+  }
+
+  if ((pathname.startsWith("/app") || pathname.startsWith("/admin")) && !hasSessionCookie(request)) {
     const signIn = new URL("/sign-in", request.url);
     signIn.searchParams.set("callbackUrl", pathname);
     return withSecurityHeaders(NextResponse.redirect(signIn));

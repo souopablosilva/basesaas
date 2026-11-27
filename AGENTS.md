@@ -8,7 +8,7 @@ Kernel de partida. Domínio do produto não vive na raiz nem em `server/`. Clone
 - Cookie de sessão: `httpOnly`, `SameSite=Lax`, `Secure` em produção. **Proibido** `SameSite=None`.
 - `organizationId` de tenant vem da sessão (ou cookie de support), nunca do body/query como autorização.
 - Quota/módulo de plano são server-side (`requireWithinLimit` / `requireEntitlement`). A UI só mostra o resumo.
-- Secrets só em env de servidor (`RESEND_API_KEY`, `SMTP_*`, Stripe, `DATABASE_URL`, `BETTER_AUTH_SECRET`). Nada de `NEXT_PUBLIC_`. Nada de gravar chave no banco ou no painel admin. `/platform` liga provedores já configurados; pagamentos aceitam vários ao mesmo tempo.
+- Secrets só em env de servidor (`RESEND_API_KEY`, `SMTP_*`, Stripe, `DATABASE_URL`, `BETTER_AUTH_SECRET`). Nada de `NEXT_PUBLIC_`. Nada de gravar chave no banco ou no painel admin. `/admin` liga provedores já configurados; pagamentos aceitam vários ao mesmo tempo.
 - Webhook Stripe: corpo cru + `verifyWebhookEvent` antes de qualquer parser JSON. `POST /api/stripe/webhook` não passa por tRPC. Sucesso do Checkout **não** libera plano.
 - Headers de segurança vêm de `@saas/security`. Não inventar CSP/HSTS soltos nas páginas.
 - `APP_URL` público é `https` (localhost é a única exceção HTTP).
@@ -28,7 +28,7 @@ Kernel de partida. Domínio do produto não vive na raiz nem em `server/`. Clone
 
 - `apps/web` — Next.js 16 App Router
 - `packages/env` — env Zod (fail-closed em URL pública)
-- `packages/security` — headers, política de cookie, observe no-op
+- `packages/security` — headers, política de cookie, Sentry/PostHog no servidor quando `SENTRY_DSN` / `POSTHOG_KEY` existem (sem isso, no-op; sem `NEXT_PUBLIC_`)
 - `packages/config` — tsconfig compartilhado
 - `packages/db` — Drizzle + Postgres; pool `max: 8`, `prepare: false`
 - `packages/email` — catálogo `log` / `resend` / `smtp` (um ativo). Sem provedor configurado em prod = falha (salvo `log` explícito). Destinatário só em hash nos logs.
@@ -52,10 +52,24 @@ Tabela com `organizationId` NOT NULL + índice composto. List/get filtram pelo s
 
 ## Support e plataforma
 
-Super-admin = `users.role = "super_admin"` (`pnpm bootstrap:admin`). `/platform` não exige membership. Acompanhamento: `docs/platform.md`. Writes sob support → `FORBIDDEN`.
+Super-admin = `users.role = "super_admin"` (`pnpm bootstrap:admin`). `/admin` não exige membership. Acompanhamento: `docs/platform.md`. Writes sob support → `FORBIDDEN`.
 
 ## LGPD
 
 Consentimento no signup; exclusão em `/app/settings/profile` (recusa owner). Detalhe em `docs/lgpd.md`.
 
 `pnpm check`, `pnpm test` e `pnpm test:e2e` têm que passar.
+
+## Skills
+
+Procedimentos em `skills/`. Leia a skill do que for fazer, e continue obedecendo este arquivo.
+
+| Skill | Quando |
+|---|---|
+| `create-feature` | Tabela, procedure e tela de domínio novo |
+| `change-database` | Migração Drizzle |
+| `review-security` | Auth, cookie, tenant, segredo, header |
+| `fix-bug` | Corrigir um defeito sem repetir a mesma tentativa |
+| `deploy` | Publicar ou apontar domínio |
+| `explaining-the-code` | Explicar por que a autorização fica no layout |
+| `verify-ui` | Mudança que o usuário vê |

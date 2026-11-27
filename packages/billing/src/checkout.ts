@@ -36,7 +36,7 @@ export async function assertCheckoutAllowed(input: { planKey: string; method: Ch
   if (!enabled.includes(need)) {
     throw new BillingConfigError(
       input.method === "pix"
-        ? "PIX não está ligado neste deploy. Ative Stripe PIX em /platform e configure os prices no env."
+        ? "PIX não está ligado neste deploy. Ative Stripe PIX em /admin e configure os prices no env."
         : "Stripe (cartão) não está ligado neste deploy.",
     );
   }

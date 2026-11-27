@@ -1,0 +1,156 @@
+/* Centered column on the theme background. A clone can swap this frame for a split brand panel. */
+
+.auth {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.auth-home {
+  position: absolute;
+  top: 1.05rem;
+  left: 1.15rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.auth-home:hover {
+  color: var(--text);
+}
+
+.auth-frame {
+  display: grid;
+  justify-items: center;
+  width: min(24.5rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 5.25rem 0 3.5rem;
+}
+
+.auth-mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 0.85rem;
+  border-radius: 0.7rem;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.auth main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.95rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.auth h1 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+
+.auth .muted,
+.auth-lead,
+.auth-fine {
+  text-align: center;
+}
+
+.auth-lead,
+.auth-fine {
+  margin: 0;
+  color: var(--muted);
+}
+
+.auth-lead {
+  font-size: 0.9rem;
+}
+
+.auth-lead a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-lead a:hover,
+.auth-fine a:hover {
+  text-decoration: underline;
+}
+
+.auth-fine {
+  font-size: 0.75rem;
+}
+
+.auth-fine a {
+  color: inherit;
+}
+
+.auth form.stack {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth label {
+  font-size: 0.82rem;
+  font-weight: 550;
+  text-align: left;
+}
+
+.auth input:not([type="checkbox"]):not([type="radio"]) {
+  border-radius: 0.7rem;
+  padding: 0.68rem 0.8rem;
+}
+
+.auth button[type="submit"],
+.auth a.button,
+.auth button.ghost,
+.auth main > button {
+  width: 100%;
+  border-radius: 0.7rem;
+}
+
+.auth-or {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+}
+
+.auth-alt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.auth-alt button {
+  padding: 0.5rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+
+@media (min-width: 800px) {
+  .auth-frame {
+    padding-top: 12vh;
+  }
+}

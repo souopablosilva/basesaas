@@ -38,7 +38,7 @@ export function BillingPanel() {
     <div className="stack">
       <p>
         Plano <strong>{data.planKey}</strong> ({data.effectiveStatus}). Notas {data.notes.used}/{data.notes.limit} ·
-        membros {data.members.used}/{data.members.limit}.
+        equipe {data.members.used}/{data.members.limit}.
       </p>
       {data.canManage ? (
         <>
@@ -69,7 +69,7 @@ export function BillingPanel() {
                 </button>
               </>
             ) : (
-              <p className="muted">PIX não está ligado. Ative Stripe PIX em /platform e os prices one-shot no env.</p>
+              <p className="muted">PIX não está ligado. Ative Stripe PIX em /admin e os prices one-shot no env.</p>
             )}
           </div>
           <h2>Portal</h2>
@@ -78,7 +78,7 @@ export function BillingPanel() {
           </button>
         </>
       ) : (
-        <p className="muted">Só proprietário e admin alteram o plano.</p>
+        <p className="muted">Só proprietário, admin e financeiro alteram o plano.</p>
       )}
       {error ? <p className="error">{error}</p> : null}
     </div>

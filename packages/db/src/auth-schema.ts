@@ -135,6 +135,8 @@ export const organizations = pgTable("organizations", {
   logo: text("logo"),
   createdAt: timestamp("created_at").notNull(),
   metadata: text("metadata"),
+  /** Set when the commercial client is closed. The row stays so billing history can remain. */
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
 });
 
 export const members = pgTable(
@@ -153,6 +155,7 @@ export const members = pgTable(
     createdAt: timestamp("created_at").notNull(),
   },
   (table) => [
+    uniqueIndex("members_org_user_uidx").on(table.organizationId, table.userId),
     index("members_organizationId_idx").on(table.organizationId),
     index("members_userId_idx").on(table.userId),
   ],
@@ -177,6 +180,9 @@ export const invitations = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
   },
   (table) => [
+    uniqueIndex("invitations_pending_org_email_uidx")
+      .on(table.organizationId, sql`lower(${table.email})`)
+      .where(sql`${table.status} = 'pending'`),
     index("invitations_organizationId_idx").on(table.organizationId),
     index("invitations_email_idx").on(table.email),
   ],

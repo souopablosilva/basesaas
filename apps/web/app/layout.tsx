@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { env } from "@saas/env";
 import { Providers } from "@/lib/providers";
+import { ObserveBeacon } from "./observe-beacon";
+import { PaletteScript } from "./palette-script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +18,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <PaletteScript />
+        <Providers>
+          <ObserveBeacon />
+          {children}
+        </Providers>
       </body>
     </html>
   );

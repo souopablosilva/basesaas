@@ -115,8 +115,8 @@ Arki cobre o mesmo problema (login, PIX, tenancy, e-mail, landing, docs para Cur
 | D3 | Banco | **PostgreSQL 17 only** + Drizzle + migrações versionadas | MySQL do Manus é dívida. Índices compostos; pool `max: 8` no Railway. |
 | D4 | IDs | **`uuid` em todas as PKs/FKs** (`advanced.database.generateId: "uuid"` + `uuid().defaultRandom()`). Não cuid, não nanoid, não `int` | Uma estratégia só. Stripe metadata / `billing_subject_id` continuam `string` (UUID serializado). |
 | D5 | Auth | **Better Auth** (`drizzleAdapter` provider `pg`) + plugins `organization`, `twoFactor`, `magicLink`, `admin`, `nextCookies`. Google **somente se** `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` existirem | Cobre orgs/2FA/magic link sem copiar `localAuth.ts`. Clone sobe sem OAuth. Piso de API exigido: `organizationHooks`, `adminRoles`, `getSession({ query: { disableCookieCache: true } })`. |
-| D6 | Organização ativa | Membership: `activeOrganizationId` na sessão, switch **somente** via `organization.setActive`. **Support:** o tenant key é o `organizationId` da linha `supportSessions` (cookie), **não** `activeOrganizationId`. Super-admin **não** chama `setActive` (plugin rejeita non-member) | Espelha Lumen `requireTenantAccess({ accountId })`. `/platform` não exige membership. |
-| D7 | Papéis v1 | Plataforma: `user.role = "super_admin"` (plugin `admin`). Org: `owner` / `admin` / `member`. Support: cookie próprio, `mode = read_only` | Contrato Better Auth. `/platform` **não** exige membership de org. |
+| D6 | Organização ativa | Membership: `activeOrganizationId` na sessão, switch **somente** via `organization.setActive`. **Support:** o tenant key é o `organizationId` da linha `supportSessions` (cookie), **não** `activeOrganizationId`. Super-admin **não** chama `setActive` (plugin rejeita non-member) | Espelha Lumen `requireTenantAccess({ accountId })`. `/admin` não exige membership. |
+| D7 | Papéis v1 | Plataforma: `user.role = "super_admin"` (plugin `admin`). Org: `owner` / `admin` / `member`. Support: cookie próprio, `mode = read_only` | Contrato Better Auth. `/admin` **não** exige membership de org. |
 | D8 | API de domínio | **tRPC 11** em `packages/api`, montado em `apps/web/app/api/trpc`, transformer **SuperJSON** (Lumen/Gestor) | Webhook Stripe **não** passa por tRPC. Auth **não** passa por tRPC. |
 | D9 | Billing primitives | **`packages/billing`** fala com a SDK Stripe: metadata, verify HMAC, Customer estável, Checkout (cartão + PIX), portal, ledger duas fases. **Não** depende de stripe-kit | Customer reutilizável e PIX são do kernel. stripe-kit fica fora (e tende a ser descontinuado). |
 | D10 | Sujeito de cobrança | `billing_subject_id` = `organizationId`. Webhook resolve **só** por `event.data.object.metadata.billing_subject_id` (nunca por `client_reference_id`, que no kit 0.1.1 é o user) | Portal bloqueado até existir `organizationBilling.stripeCustomerId`. |
@@ -135,7 +135,7 @@ Arki cobre o mesmo problema (login, PIX, tenancy, e-mail, landing, docs para Cur
 | D23 | Manus | **Proibido.** Lista de banimento abaixo. AGENTS.md recusa PRs que reintroduzam esses artefatos | Runtime, OAuth, storage e LLM da Manus são plataforma de preview, não produto. |
 | D24 | Secure by design | Defaults inseguros são bugs. Headers (`@saas/security`), cookies Lax/httpOnly, env fail-closed, proxy sem authz, tenant só da sessão, webhook raw+assinatura. Dev bind `127.0.0.1` | Segurança não é um PR no fim: o clone já nasce fechado. |
 | D25 | Segredos por deploy | `RESEND_API_KEY`, `SMTP_*`, Stripe, `DATABASE_URL`, `BETTER_AUTH_SECRET` **só** no env do serviço (ou `.env` local). Sem campo no painel, sem ciphertext no Postgres | Um clone = um projeto = um env. |
-| D26 | Integrações selecionáveis | Catálogo por capacidade. **`single`** (e-mail: um transporte) ou **`multiple`** (pagamentos: Stripe cartão + Stripe PIX + outro PSP ao mesmo tempo). `/platform` liga os **configurados**. Preferência = linhas em `platform_integration_selections` `(capability, provider_id, enabled)`. Segredos só no env (D25) | Um clone pode aceitar cartão e PIX juntos. Não existe “o” provedor de pagamento. |
+| D26 | Integrações selecionáveis | Catálogo por capacidade. **`single`** (e-mail: um transporte) ou **`multiple`** (pagamentos: Stripe cartão + Stripe PIX + outro PSP ao mesmo tempo). `/admin` liga os **configurados**. Preferência = linhas em `platform_integration_selections` `(capability, provider_id, enabled)`. Segredos só no env (D25) | Um clone pode aceitar cartão e PIX juntos. Não existe “o” provedor de pagamento. |
 
 ### D23 — Banimento Manus (não copiar, não “desativar”)
 
@@ -222,7 +222,7 @@ basesaas/
 │       │   ├── (onboarding)/  # layout fino; página em (onboarding)/app/onboarding → URL /app/onboarding
 │       │   ├── (app)/         # também aninha um segmento app/ para o prefixo /app
 │       │   │                  # (app)/app/{page,notes,...} — gated; NÃO contém app/onboarding
-│       │   ├── (platform)/    # /platform/* — super_admin
+│       │   ├── (platform)/    # /admin/* — super_admin
 │       │   ├── api/auth/[...all]/route.ts
 │       │   ├── api/trpc/[trpc]/route.ts
 │       │   └── api/stripe/webhook/route.ts
@@ -275,8 +275,8 @@ Convenção de imports: `@saas/db`, `@saas/auth`, `@saas/api`, `@saas/billing`, 
 | `/app/settings/organization` | app | owner/admin | org; support → 403 |
 | `/app/settings/members` | app | owner/admin | org; support → 403 |
 | `/app/settings/billing` | app | owner/admin | org; support → 403 |
-| `/platform/orgs` | platform | `super_admin` | todas |
-| `/platform/orgs/[id]/support` | platform | `super_admin` | abre support session read-only |
+| `/admin/orgs` | platform | `super_admin` | todas |
+| `/admin/orgs/[id]/support` | platform | `super_admin` | abre support session read-only |
 
 `proxy.ts` **só** verifica presença do cookie de sessão Better Auth para redirecionar `/app` → `/sign-in`. Não faz I/O de banco no edge.
 
@@ -457,7 +457,7 @@ Magic link e Google OAuth seguem o mesmo cookie de sessão. Reset de senha: toke
 | Lumen | `users.role = "admin"`; `requirePlatformAdmin` rejeita `!== "admin"`; script `--email/--name` + `LUMEN_SUPER_ADMIN_PASSWORD` | não exigida no gate de plataforma |
 | Gestor | `localAdmins.accountType === "super_admin"` em `loadLocalAdminSession` | **não** exige membership; query de org é pulada |
 | Trama | `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` no bootstrap | — |
-| **BaseSaaS** | `users.role = "super_admin"` + plugin `admin({ adminRoles: ["super_admin"] })`; script lê `PLATFORM_ADMIN_EMAIL` + `PLATFORM_ADMIN_PASSWORD` (+ `--name`) | **não** exige membership para `/platform` (regra do Gestor, nome do Better Auth) |
+| **BaseSaaS** | `users.role = "super_admin"` + plugin `admin({ adminRoles: ["super_admin"] })`; script lê `PLATFORM_ADMIN_EMAIL` + `PLATFORM_ADMIN_PASSWORD` (+ `--name`) | **não** exige membership para `/admin` (regra do Gestor, nome do Better Auth) |
 
 Agentes que greparem Lumen por `role === "admin"` **não** devem reusar esse literal.
 
@@ -660,7 +660,7 @@ export const providers: Record<string, PaymentProvider> = {
 };
 ```
 
-Vários podem estar **enabled** ao mesmo tempo (`stripe` + `stripe_pix`; depois `abacatepay`). `/platform` é a fonte; `STRIPE_PIX_ENABLED` / `BILLING_PROVIDER` são fallback de env quando o painel ainda não escolheu. Stub AbacatePay lança “não implementado” com teste de contrato da interface — o app não importa SDK AbacatePay no v1. Checkout só oferece o método se o provedor estiver enabled **e** configurado.
+Vários podem estar **enabled** ao mesmo tempo (`stripe` + `stripe_pix`; depois `abacatepay`). `/admin` é a fonte; `STRIPE_PIX_ENABLED` / `BILLING_PROVIDER` são fallback de env quando o painel ainda não escolheu. Stub AbacatePay lança “não implementado” com teste de contrato da interface — o app não importa SDK AbacatePay no v1. Checkout só oferece o método se o provedor estiver enabled **e** configurado.
 
 #### Entitlements (Lumen generalizado)
 
@@ -825,9 +825,9 @@ Webhook Next.js (`runtime = "nodejs"`). **Não** parser JSON no body. Sucesso do
 |---|---|---|
 | `log` | stdout (dev / opt-in em prod) | sempre |
 | `resend` | transporte v1 | `RESEND_API_KEY` no env |
-| `smtp` | SMTP genérico (Postmark, Amazon SES, servidor próprio, …) | registrado; transporte **ainda não** implementado. Env: `SMTP_URL` ou `SMTP_HOST` + `SMTP_USER` |
+| `smtp` | SMTP genérico (Postmark, Amazon SES, servidor próprio, …) | transporte via `nodemailer`. Env: `SMTP_URL` ou `SMTP_HOST` + `SMTP_USER` + `SMTP_PASS` |
 
-- Credenciais **somente no env do deploy** (D25). `/platform` liga `providerId`s `selectable`; nunca pede nem grava a chave.
+- Credenciais **somente no env do deploy** (D25). `/admin` liga `providerId`s `selectable`; nunca pede nem grava a chave.
 - Preferência persistida em `platform_integration_selections` `(capability, provider_id, enabled)`. E-mail é exclusivo; pagamentos acumulam linhas. Sem linha, cai no env (`EMAIL_PROVIDER`, `STRIPE_PIX_ENABLED`) e depois no default.
 - `EMAIL_FROM` é identidade do produto, não do vendor. Dev: `onboarding@resend.dev` como Trama.
 - Templates React Email: `org-invite`, `password-reset`, `magic-link`, `verify-email`, `receipt`, `support-session`.
@@ -846,7 +846,7 @@ Pagamentos (`packages/billing` catálogo, checkout nos PRs 8–9):
 
 Cartão e PIX ligados juntos é o caso normal (Contrato B). AbacatePay (ou Mercado Pago, etc.) entra como mais uma linha no mesmo catálogo, não no lugar da Stripe.
 
-Capacidades futuras (storage, LLM) repetem o molde: catálogo no pacote, `single` ou `multiple` no `/platform`, segredo no env.
+Capacidades futuras (storage, LLM) repetem o molde: catálogo no pacote, `single` ou `multiple` no `/admin`, segredo no env.
 
 ### 8. UI, tema, i18n
 
@@ -1003,8 +1003,8 @@ GOOGLE_CLIENT_SECRET
 RESEND_API_KEY                  # opcional se o provedor ativo não for resend
 EMAIL_FROM
 EMAIL_ENABLED                   # default true em prod, false em dev → skip
-EMAIL_PROVIDER                  # fallback se /platform não escolheu: log | resend | smtp
-SMTP_URL                        # futuro transporte smtp; não selecionável até existir
+EMAIL_PROVIDER                  # fallback se /admin não escolheu: log | resend | smtp
+SMTP_URL                        # selecionável em /admin quando configurado
 SMTP_HOST / SMTP_USER / SMTP_PASS
 STRIPE_SECRET_KEY               # opcional no clone sem billing
 STRIPE_WEBHOOK_SECRET
@@ -1013,7 +1013,7 @@ STRIPE_PRICE_GROWTH             # recurring monthly (card)
 STRIPE_PRICE_SCALE              # recurring monthly (card)
 STRIPE_PRICE_GROWTH_PIX         # one-time BRL; obrigatório se STRIPE_PIX_ENABLED
 STRIPE_PRICE_SCALE_PIX          # one-time BRL; obrigatório se STRIPE_PIX_ENABLED
-STRIPE_PIX_ENABLED              # fallback se /platform ainda não escolheu PIX
+STRIPE_PIX_ENABLED              # fallback se /admin ainda não escolheu PIX
 BILLING_PROVIDER                # fallback legado; o painel pode ligar vários
 ABACATEPAY_API_KEY              # catálogo; transporte depois
 SENTRY_DSN                      # opcional

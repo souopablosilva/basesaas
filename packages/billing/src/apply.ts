@@ -45,7 +45,8 @@ async function planVersionId(tx: BillingDb, planKey: PlanKey) {
     .from(planVersions)
     .where(and(eq(planVersions.planKey, planKey), eq(planVersions.version, 1)))
     .limit(1);
-  return row?.id ?? null;
+  if (!row) throw new Error(`Catálogo de planos sem a versão ${planKey}.`);
+  return row.id;
 }
 
 async function grantPix(tx: BillingDb, organizationId: string, object: Record<string, unknown>, now: Date) {

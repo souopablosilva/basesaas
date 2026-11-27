@@ -50,6 +50,20 @@
       "when": 1789160936449,
       "tag": "0006_fixed_luke_cage",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795793367876,
+      "tag": "0007_platform_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795798753396,
+      "tag": "0008_client_integrity",
+      "breakpoints": true
     }
   ]
 }

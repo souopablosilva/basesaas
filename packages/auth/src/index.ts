@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { adminAc, defaultRoles } from "better-auth/plugins/admin/access";
-import { admin as adminPlugin, magicLink, organization, twoFactor } from "better-auth/plugins";
+import { admin as adminPlugin, emailOTP, magicLink, organization, twoFactor } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { APIError } from "better-auth/api";
 import {
@@ -11,12 +11,12 @@ import {
   provisionOrganization,
   requireWithinLimit,
 } from "@saas/billing";
-import { getDb } from "@saas/db";
+import { getDb, getPlatformSettings } from "@saas/db";
 import { members } from "@saas/db/schema";
 import * as schema from "@saas/db/schema";
-import { captureEvent, sessionCookieOptions, usesSecureCookies } from "@saas/security";
+import { captureEvent, captureException, sessionCookieOptions, usesSecureCookies } from "@saas/security";
 import { deliverEmail } from "./deliver-email";
-import { ac, admin, member, owner } from "./permissions";
+import { ac, admin, finance, member, owner } from "./permissions";
 
 async function assertMemberSeat(organizationId: string) {
   try {
@@ -93,10 +93,24 @@ export const auth = betterAuth({
           "/sign-in/*": { window: 60, max: 50 },
           "/send-verification-email": { window: 60, max: 50 },
           "/request-password-reset": { window: 60, max: 50 },
+          "/email-otp/*": { window: 60, max: 50 },
+          "/two-factor/*": { window: 60, max: 50 },
         },
   },
   plugins: [
     twoFactor({ issuer: appName }),
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 60 * 5,
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type !== "sign-in") return;
+        try {
+          await deliverEmail({ template: "email-otp", to: email, code: otp });
+        } catch (error) {
+          captureException(error, { template: "email-otp" });
+        }
+      },
+    }),
     magicLink({
       sendMagicLink: async ({ email, url }) => {
         await deliverEmail({ template: "magic-link", to: email, url });
@@ -104,7 +118,7 @@ export const auth = betterAuth({
     }),
     organization({
       ac,
-      roles: { owner, admin, member },
+      roles: { owner, admin, member, finance },
       requireEmailVerificationOnInvitation: secureCookies,
       allowUserToCreateOrganization: true,
       organizationLimit: 5,
@@ -134,6 +148,7 @@ export const auth = betterAuth({
     adminPlugin({
       defaultRole: "user",
       adminRoles: ["super_admin"],
+      bannedUserMessage: "Esta conta está bloqueada.",
       roles: {
         ...defaultRoles,
         super_admin: adminAc,
@@ -142,6 +157,27 @@ export const auth = betterAuth({
     nextCookies(),
   ],
   databaseHooks: {
+    user: {
+      create: {
+        before: async () => {
+          const settings = await getPlatformSettings();
+          if (!settings.signupEnabled) {
+            throw APIError.from("FORBIDDEN", {
+              code: "SIGNUP_CLOSED",
+              message: "O cadastro de novas contas está fechado.",
+            });
+          }
+        },
+        after: async (user) => {
+          if (!user.email) return;
+          try {
+            await deliverEmail({ template: "welcome", to: user.email, url: `${appUrl}/app` });
+          } catch (error) {
+            captureException(error, { template: "welcome" });
+          }
+        },
+      },
+    },
     session: {
       create: {
         before: async (session) => {

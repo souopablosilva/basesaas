@@ -7,9 +7,11 @@ export type SendEmailInput = {
   template: string;
   to: string;
   url?: string;
+  /** One-time code. Never written to logs. */
+  code?: string;
   orgName?: string;
   inviterName?: string;
-  /** Provider id chosen in /platform. Secrets still come from env. */
+  /** Provider id chosen in /admin. Secrets still come from env. */
   platformPreference?: string | null;
 };
 
@@ -25,11 +27,15 @@ function envFlag(name: string, env: NodeJS.ProcessEnv) {
   return undefined;
 }
 
+export function smtpConfigured(env: NodeJS.ProcessEnv) {
+  return Boolean(env.SMTP_URL?.trim() || (env.SMTP_HOST?.trim() && env.SMTP_USER?.trim()));
+}
+
 export function resolveEmailMode(env: NodeJS.ProcessEnv = process.env) {
   const from = env.EMAIL_FROM?.trim() || "onboarding@resend.dev";
   const appName = env.APP_NAME?.trim() || "BaseSaaS";
   const isProd = env.NODE_ENV === "production";
-  const enabled = envFlag("EMAIL_ENABLED", env) ?? (isProd || Boolean(env.RESEND_API_KEY?.trim()));
+  const enabled = envFlag("EMAIL_ENABLED", env) ?? (isProd || Boolean(env.RESEND_API_KEY?.trim()) || smtpConfigured(env));
   return { from, appName, isProd, enabled };
 }
 
@@ -50,11 +56,12 @@ export async function sendEmail(
   const rendered = renderTemplate(template, {
     appName: mode.appName,
     url: input.url,
+    code: input.code,
     orgName: input.orgName,
     inviterName: input.inviterName,
   });
   const html = await render(rendered.element);
-  const key = idempotencyKey({ template, to, url: input.url });
+  const key = idempotencyKey({ template, to, url: input.url, code: input.code });
 
   if (!mode.enabled) {
     console.info("[email:disabled]", { template, toHash: hashEmail(to), url: input.url, idempotencyKey: key });
@@ -64,7 +71,7 @@ export async function sendEmail(
   const resolved = resolveEmailProvider({ env, platformPreference: input.platformPreference });
   if (resolved.id === "log" && mode.isProd && !choseLogExplicitly(input, env)) {
     throw new Error(
-      "Nenhum provedor de e-mail configurado. Defina RESEND_API_KEY no env ou escolha um provedor em /platform.",
+      "Nenhum provedor de e-mail configurado. Defina RESEND_API_KEY no env ou escolha um provedor em /admin.",
     );
   }
 

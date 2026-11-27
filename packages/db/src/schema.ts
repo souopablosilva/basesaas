@@ -76,10 +76,15 @@ export const organizationBilling = pgTable(
   {
     organizationId: uuid("organization_id")
       .primaryKey()
-      .references(() => organizations.id, { onDelete: "cascade" }),
+      .references(() => organizations.id, { onDelete: "restrict" }),
     status: varchar("status", { length: 16 }).notNull().default("trial"),
-    planKey: varchar("plan_key", { length: 32 }).notNull().default("starter"),
-    planVersionId: uuid("plan_version_id").references(() => planVersions.id),
+    planKey: varchar("plan_key", { length: 32 })
+      .notNull()
+      .default("starter")
+      .references(() => planDefinitions.key),
+    planVersionId: uuid("plan_version_id")
+      .notNull()
+      .references(() => planVersions.id),
     stripeCustomerId: varchar("stripe_customer_id", { length: 64 }),
     stripeSubscriptionId: varchar("stripe_subscription_id", { length: 64 }),
     trialEndsAt: timestamp("trial_ends_at"),
@@ -89,7 +94,11 @@ export const organizationBilling = pgTable(
     taxId: varchar("tax_id", { length: 18 }),
     deletedAt: timestamp("deleted_at"),
   },
-  (table) => [index("org_billing_status_idx").on(table.status, table.planKey)],
+  (table) => [
+    index("org_billing_status_idx").on(table.status, table.planKey),
+    uniqueIndex("org_billing_stripe_customer_uidx").on(table.stripeCustomerId),
+    uniqueIndex("org_billing_stripe_subscription_uidx").on(table.stripeSubscriptionId),
+  ],
 );
 
 export const entitlementOverrides = pgTable(
@@ -124,7 +133,16 @@ export const usageCounters = pgTable(
   (table) => [primaryKey({ columns: [table.organizationId, table.featureKey, table.periodKey] })],
 );
 
-/** Non-secret provider ids chosen in /platform. Several rows per capability (payments). Secrets stay in env. */
+/** One row, id = default. Operational switches for this clone. Secrets stay in env. */
+export const platformSettings = pgTable("platform_settings", {
+  id: varchar("id", { length: 16 }).primaryKey().default("default"),
+  signupEnabled: boolean("signup_enabled").notNull().default(true),
+  supportEmail: varchar("support_email", { length: 200 }),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  updatedByUserId: uuid("updated_by_user_id").references(() => users.id, { onDelete: "set null" }),
+});
+
+/** Non-secret provider ids chosen in /admin. Several rows per capability (payments). Secrets stay in env. */
 export const platformIntegrationSelections = pgTable(
   "platform_integration_selections",
   {

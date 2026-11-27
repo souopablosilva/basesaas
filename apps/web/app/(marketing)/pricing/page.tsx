@@ -27,7 +27,7 @@ export default async function PricingPage() {
               {plan.interval ? <span className="muted"> / {plan.interval}</span> : null}
             </p>
             <ul className="muted">
-              <li>{plan.entitlements["limit.members"]} membros</li>
+              <li>{plan.entitlements["limit.members"]} pessoas na equipe</li>
               <li>{plan.entitlements["limit.notes"].toLocaleString("pt-BR")} notas</li>
               <li>{plan.entitlements["quota.emails"].toLocaleString("pt-BR")} e-mails / mês</li>
             </ul>

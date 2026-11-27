@@ -41,7 +41,7 @@ pnpm dev                     # http://127.0.0.1:3000
 Depois:
 
 1. Grep `APP_ID`, `APP_NAME` e os preços em `packages/billing/src/plans.ts`.
-2. Em `/platform`, ligue e-mail e pagamentos **já configurados no env**.
+2. Em `/admin`, ligue e-mail e pagamentos **já configurados no env**.
 3. Copie `notes` (schema + `packages/api/src/notes.ts` + UI) para o domínio do produto.
 4. Apague o sample quando o domínio real existir.
 
@@ -62,7 +62,7 @@ Cobrança: `/app/settings/billing`. Webhook: `POST /api/stripe/webhook` (corpo c
 
 ## Integrações
 
-`/platform` liga o que este clone usa. E-mail é um transporte (`log` / Resend / SMTP). Pagamentos aceitam vários ao mesmo tempo (Stripe cartão + PIX). Chaves só no env.
+`/admin` é o painel do clone: visão, contas, organizações e configurações. E-mail é um transporte (`log` / Resend / SMTP). Pagamentos aceitam vários ao mesmo tempo (Stripe cartão + PIX). Chaves só no env.
 
 Host: Node + Postgres. Guia oficial: `docs/deploy-railway.md`. LGPD: `docs/lgpd.md`. Super-admin: `docs/platform.md`. Agentes: `AGENTS.md`.
 

@@ -1,3 +1,4 @@
+import React from "react";
 import { Body, Button, Container, Head, Html, Preview, Text } from "@react-email/components";
 import type { ReactElement } from "react";
 
@@ -5,7 +6,9 @@ export const EMAIL_TEMPLATES = [
   "org-invite",
   "password-reset",
   "magic-link",
+  "email-otp",
   "verify-email",
+  "welcome",
   "receipt",
   "support-session",
 ] as const;
@@ -15,6 +18,7 @@ export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
 export type TemplateVars = {
   appName: string;
   url?: string;
+  code?: string;
   orgName?: string;
   inviterName?: string;
 };
@@ -81,6 +85,33 @@ export function renderTemplate(
             <Button href={url} style={button}>
               Entrar
             </Button>
+          </Layout>
+        ),
+      };
+    case "email-otp":
+      return {
+        subject: `Seu código de acesso — ${app}`,
+        element: (
+          <Layout preview={`Código ${vars.code ?? ""}`}>
+            <Text>Use este código para entrar no {app}. Ele expira em 5 minutos.</Text>
+            <Text style={{ fontSize: 28, fontWeight: 700, letterSpacing: "0.3em" }}>{vars.code ?? ""}</Text>
+            <Text>Se você não pediu este e-mail, ignore.</Text>
+          </Layout>
+        ),
+      };
+    case "welcome":
+      return {
+        subject: `Bem-vindo ao ${app}`,
+        element: (
+          <Layout preview={`Sua conta no ${app} está pronta`}>
+            <Text>Sua conta no {app} foi criada. O próximo passo é abrir o app e criar ou escolher uma organização.</Text>
+            {url ? (
+              <Button href={url} style={button}>
+                Abrir o app
+              </Button>
+            ) : (
+              <Text>Abra o app quando quiser continuar.</Text>
+            )}
           </Layout>
         ),
       };

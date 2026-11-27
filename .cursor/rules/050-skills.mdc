@@ -1,0 +1,6 @@
+---
+description: Leia a skill em skills/ antes de criar domínio, migrar, revisar segurança, corrigir bug, publicar ou explicar autorização.
+alwaysApply: true
+---
+
+O índice e o momento de cada skill estão em `AGENTS.md`, seção Skills. Leia o `SKILL.md` correspondente antes de editar. As regras deste repositório continuam em `AGENTS.md`.

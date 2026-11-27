@@ -4,6 +4,7 @@ import { authClient } from "@saas/auth/client";
 import { trpc } from "@/lib/trpc";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { TwoFactorPanel } from "./two-factor-panel";
 
 export default function ProfileSettingsPage() {
   const router = useRouter();
@@ -28,6 +29,7 @@ export default function ProfileSettingsPage() {
   return (
     <main className="stack">
       <h1>Conta</h1>
+      <TwoFactorPanel />
       <p className="muted">Exclusão anonimiza e-mail e nome (LGPD). Não apaga o workspace de outros membros.</p>
       {error ? <p className="error">{error}</p> : null}
       <button type="button" className="danger" onClick={() => void onDelete()} disabled={remove.isPending}>

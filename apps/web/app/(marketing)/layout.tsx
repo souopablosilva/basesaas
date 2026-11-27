@@ -1,9 +1,12 @@
+import { PalettePicker } from "../(app)/palette-picker";
 import { ThemeToggle } from "../(app)/theme-toggle";
+import { getPlatformSettings } from "@saas/db";
 import { env } from "@saas/env";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export default function MarketingLayout({ children }: { children: ReactNode }) {
+export default async function MarketingLayout({ children }: { children: ReactNode }) {
+  const settings = await getPlatformSettings();
   return (
     <>
       <nav className="shell">
@@ -12,8 +15,10 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             {env.APP_NAME}
           </Link>
           <Link href="/pricing">Planos</Link>
+          <Link href="/#faq">Perguntas</Link>
         </div>
         <div className="nav-actions">
+          <PalettePicker />
           <ThemeToggle />
           <Link href="/sign-in">Entrar</Link>
           <Link className="button" href="/sign-up">
@@ -23,8 +28,10 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       </nav>
       {children}
       <footer className="marketing-footer">
+        <Link href="/#faq">Perguntas</Link>
         <Link href="/privacy">Privacidade</Link>
         <Link href="/terms">Termos</Link>
+        {settings.supportEmail ? <a href={`mailto:${settings.supportEmail}`}>{settings.supportEmail}</a> : null}
       </footer>
     </>
   );

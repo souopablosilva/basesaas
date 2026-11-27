@@ -13,6 +13,7 @@ export async function provisionOrganization(organizationId: string) {
     .from(planVersions)
     .where(and(eq(planVersions.planKey, "starter"), eq(planVersions.version, 1)))
     .limit(1);
+  if (!version) throw new Error("Catálogo de planos sem a versão starter.");
 
   await db
     .insert(organizationBilling)
@@ -20,7 +21,7 @@ export async function provisionOrganization(organizationId: string) {
       organizationId,
       status: "trial",
       planKey: "starter",
-      planVersionId: version?.id ?? null,
+      planVersionId: version.id,
       trialEndsAt: new Date(Date.now() + TRIAL_MS),
       timezone: "America/Sao_Paulo",
     })

@@ -12,7 +12,7 @@ export function PlanUsage() {
       : "";
   return (
     <p className="usage">
-      Plano {planKey} ({effectiveStatus}){trial}. Notas {notes.used}/{notes.limit} · membros {members.used}/
+      Plano {planKey} ({effectiveStatus}){trial}. Notas {notes.used}/{notes.limit} · equipe {members.used}/
       {members.limit}.
     </p>
   );

@@ -23,8 +23,8 @@ test("support session lists notes and blocks writes", async ({ browser }) => {
     await closeDb();
   }
 
-  await adminPage.goto("/platform/orgs");
-  await expect(adminPage.getByRole("heading", { name: "Organizações" })).toBeVisible();
+  await adminPage.goto("/admin/orgs");
+  await expect(adminPage.getByRole("heading", { name: "Clientes" })).toBeVisible();
   await adminPage.getByLabel(/Motivo/).fill("incidente de cobrança");
   await adminPage
     .getByRole("article")

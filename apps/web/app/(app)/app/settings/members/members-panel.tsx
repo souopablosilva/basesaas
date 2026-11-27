@@ -1,7 +1,7 @@
 "use client";
 
 import { authClient } from "@saas/auth/client";
-import { canManageOrg, roleLabel } from "@/lib/org-role";
+import { ASSIGNABLE_ROLES, canManageOrg, roleLabel } from "@/lib/org-role";
 import { useEffect, useState } from "react";
 
 type MemberRow = {
@@ -51,7 +51,7 @@ export function MembersPanel() {
     setError(null);
     const { error: inviteError } = await authClient.organization.inviteMember({
       email: String(formData.get("email") ?? "").trim(),
-      role: String(formData.get("role") ?? "member") as "admin" | "member",
+      role: String(formData.get("role") ?? "member") as "admin" | "member" | "finance",
     });
     setPending(false);
     if (inviteError) {
@@ -105,8 +105,11 @@ export function MembersPanel() {
           <label>
             Papel
             <select name="role" defaultValue="member">
-              <option value="member">Membro</option>
-              <option value="admin">Admin</option>
+              {ASSIGNABLE_ROLES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </select>
           </label>
           <button type="submit" disabled={pending}>
@@ -118,7 +121,7 @@ export function MembersPanel() {
       )}
       {error ? <p className="error">{error}</p> : null}
 
-      <h2>Time</h2>
+      <h2>Pessoas</h2>
       {members.map((member) => (
         <article className="note row" key={member.id}>
           <div>
@@ -133,8 +136,11 @@ export function MembersPanel() {
                 value={member.role}
                 onChange={(event) => void onRole(member.id, event.target.value)}
               >
-                <option value="member">Membro</option>
-                <option value="admin">Admin</option>
+                {ASSIGNABLE_ROLES.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
               </select>
               <button type="button" className="ghost" onClick={() => void onRemove(member.id)}>
                 Remover

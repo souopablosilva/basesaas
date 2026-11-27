@@ -1,7 +1,7 @@
 import { render } from "@react-email/render";
 import { describe, expect, it, vi } from "vitest";
 import { hashEmail, idempotencyKey } from "./hash";
-import { resolveEmailMode, sendEmail } from "./send";
+import { resolveEmailMode, sendEmail, smtpConfigured } from "./send";
 import { EMAIL_TEMPLATES, isEmailTemplate, renderTemplate } from "./templates";
 
 describe("email templates", () => {
@@ -10,7 +10,9 @@ describe("email templates", () => {
       "org-invite",
       "password-reset",
       "magic-link",
+      "email-otp",
       "verify-email",
+      "welcome",
       "receipt",
       "support-session",
     ]);
@@ -57,6 +59,13 @@ describe("resolveEmailMode", () => {
 
   it("sends in development when RESEND_API_KEY is set", () => {
     expect(resolveEmailMode({ NODE_ENV: "development", RESEND_API_KEY: "re_test" }).enabled).toBe(true);
+  });
+
+  it("sends in development when SMTP is configured", () => {
+    expect(smtpConfigured({ SMTP_HOST: "smtp.example.com", SMTP_USER: "mailer" })).toBe(true);
+    expect(
+      resolveEmailMode({ NODE_ENV: "development", SMTP_HOST: "smtp.example.com", SMTP_USER: "mailer" }).enabled,
+    ).toBe(true);
   });
 });
 

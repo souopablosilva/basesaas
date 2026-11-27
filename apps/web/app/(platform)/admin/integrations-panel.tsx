@@ -13,15 +13,15 @@ export function IntegrationsPanel() {
   });
   const [error, setError] = useState<string | null>(null);
 
-  if (list.isLoading) return <p>Carregando catálogo…</p>;
+  if (list.isLoading) return <p className="muted">Carregando catálogo…</p>;
   if (list.error) return <p className="error">{list.error.message}</p>;
 
   return (
     <div className="stack">
       {list.data?.capabilities.map((capability) => (
-        <section key={capability.id} className="stack">
+        <section key={capability.id} className="admin-capability">
           <div>
-            <h2>{capability.label}</h2>
+            <h3>{capability.label}</h3>
             <p className="muted">{capability.description}</p>
             <p className="muted">
               {capability.selection === "multiple" ? "Ligados" : "Ativo"}:{" "}

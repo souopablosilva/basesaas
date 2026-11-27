@@ -19,7 +19,7 @@ describe("listEmailProviders", () => {
     expect(catalog.find((item) => item.id === "smtp")).toMatchObject({
       configured: false,
       selectable: false,
-      implemented: false,
+      implemented: true,
     });
   });
 
@@ -28,12 +28,12 @@ describe("listEmailProviders", () => {
     expect(catalog.find((item) => item.id === "resend")?.selectable).toBe(true);
   });
 
-  it("shows SMTP as configured but not selectable until transport exists", () => {
+  it("marks SMTP selectable when the env is present", () => {
     const catalog = listEmailProviders({ SMTP_URL: "smtp://localhost" });
     expect(catalog.find((item) => item.id === "smtp")).toMatchObject({
       configured: true,
-      implemented: false,
-      selectable: false,
+      implemented: true,
+      selectable: true,
     });
   });
 });
@@ -56,12 +56,11 @@ describe("resolveEmailProvider", () => {
     ).toBe("log");
   });
 
-  it("ignores EMAIL_PROVIDER=smtp while the transport is unimplemented", () => {
+  it("uses SMTP when the admin or the env selects it and it is configured", () => {
     const resolved = resolveEmailProvider({
       env: { EMAIL_PROVIDER: "smtp", SMTP_URL: "smtp://localhost" },
     });
-    expect(resolved.id).toBe("log");
-    expect(resolved.source).toBe("default");
+    expect(resolved).toEqual({ id: "smtp", source: "env" });
   });
 
   it("uses EMAIL_PROVIDER when the admin has no selection", () => {

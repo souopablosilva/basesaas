@@ -21,9 +21,9 @@ Segredos só no env do serviço (D25).
 | `RESEND_API_KEY` | Conta Resend deste SaaS, se o provedor ativo for Resend |
 | `EMAIL_FROM` | Domínio verificado; teste: `onboarding@resend.dev` |
 
-Opcionais: `EMAIL_PROVIDER` (`log` / `resend` / `smtp`), `SMTP_*` (catálogo; transporte depois), `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (os dois ou nenhum), `STRIPE_*`, `ABACATEPAY_API_KEY`, `SENTRY_DSN`.
+Opcionais: `EMAIL_PROVIDER` (`log` / `resend` / `smtp`), `SMTP_URL` ou `SMTP_HOST` + `SMTP_USER` + `SMTP_PASS`, `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (os dois ou nenhum), `STRIPE_*`, `ABACATEPAY_API_KEY`, `SENTRY_DSN`, `POSTHOG_KEY`, `POSTHOG_HOST`.
 
-O super-admin liga as integrações em `/platform` entre as que já têm env. Pagamentos: vários ao mesmo tempo. A chave nunca entra no painel.
+O super-admin liga as integrações em `/admin` entre as que já têm env. Pagamentos: vários ao mesmo tempo. A chave nunca entra no painel.
 
 ## Comportamento
 
@@ -31,6 +31,19 @@ O super-admin liga as integrações em `/platform` entre as que já têm env. Pa
 - Health check: `GET /api/health`.
 - Processo long-running: pool Postgres `max: 8`, `prepare: false`.
 - `next start` escuta `0.0.0.0` e a `PORT` que o Railway injeta.
+
+## Domínio próprio
+
+1. No serviço web, abra **Settings → Networking → Custom Domain** e informe o host, por exemplo `app.seudominio.com`.
+2. No DNS, crie o registro que o Railway mostrar (em geral um `CNAME` para o host do serviço). Espere o certificado ficar ativo.
+3. Ajuste o env e faça um novo deploy:
+   - `APP_URL=https://app.seudominio.com` (https, sem barra no final)
+   - `BETTER_AUTH_URL` igual ao `APP_URL`, se você definir os dois
+4. No Google Cloud, se o login social estiver ligado, o redirect autorizado é `https://app.seudominio.com/api/auth/callback/google`.
+5. No Resend ou no SMTP, o `EMAIL_FROM` usa um domínio que você já verificou nesse provedor. O domínio do app e o domínio do e-mail não precisam ser o mesmo.
+6. Confira `GET https://app.seudominio.com/api/health` antes de mandar alguém criar conta.
+
+`localhost` é a única URL pública em http. Qualquer outro host sem https falha no env.
 
 ## Região
 

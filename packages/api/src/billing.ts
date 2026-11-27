@@ -16,12 +16,13 @@ import {
   resolveEnabledPaymentProviders,
 } from "@saas/billing";
 import { captureEvent } from "@saas/security";
+import { canManageBilling } from "@saas/auth/permissions";
 import { publicProcedure, router, tenantProcedure } from "./trpc";
 import { listIntegrationSelections } from "@saas/db";
 
 function requireBillingManage(role: string | null | undefined) {
-  if (role !== "owner" && role !== "admin") {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Só proprietário e admin gerenciam a cobrança." });
+  if (!canManageBilling(role)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Só proprietário, admin e financeiro gerenciam a cobrança." });
   }
 }
 
@@ -79,7 +80,7 @@ export const billingRouter = router({
       hasSubscription: Boolean(billing.stripeSubscriptionId),
       canManage:
         !ctx.supportReadOnly &&
-        (ctx.membership?.role === "owner" || ctx.membership?.role === "admin"),
+        canManageBilling(ctx.membership?.role),
       methods: {
         card: enabled.includes("stripe") && catalog.find((item) => item.id === "stripe")?.selectable === true,
         pix: enabled.includes("stripe_pix") && catalog.find((item) => item.id === "stripe_pix")?.selectable === true,

@@ -7,7 +7,7 @@ export function SupportBanner() {
   const router = useRouter();
   const end = trpc.platform.endSupport.useMutation({
     onSuccess: () => {
-      router.push("/platform/orgs");
+      router.push("/admin/orgs");
       router.refresh();
     },
   });
