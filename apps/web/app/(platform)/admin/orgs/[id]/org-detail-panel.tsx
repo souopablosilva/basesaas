@@ -54,7 +54,7 @@ export function OrgDetailPanel({ id }: { id: string }) {
     setError(null);
     try {
       await start.mutateAsync({ organizationId: id, reason });
-      router.push("/app/notes");
+      router.push("/app");
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Não foi possível iniciar o acompanhamento.");

@@ -15,27 +15,6 @@ import { organizations, users } from "./auth-schema";
 
 export * from "./auth-schema";
 
-export const notes = pgTable(
-  "notes",
-  {
-    id: uuid("id").default(sql`pg_catalog.gen_random_uuid()`).primaryKey(),
-    organizationId: uuid("organization_id")
-      .notNull()
-      .references(() => organizations.id, { onDelete: "cascade" }),
-    createdByUserId: uuid("created_by_user_id")
-      .notNull()
-      .references(() => users.id),
-    title: varchar("title", { length: 120 }).notNull(),
-    body: text("body").notNull().default(""),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .$onUpdate(() => new Date())
-      .notNull(),
-  },
-  (table) => [index("notes_org_created_idx").on(table.organizationId, table.createdAt)],
-);
-
 export const planDefinitions = pgTable("plan_definitions", {
   key: varchar("key", { length: 32 }).primaryKey(),
   name: varchar("name", { length: 80 }).notNull(),

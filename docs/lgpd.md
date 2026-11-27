@@ -26,7 +26,7 @@ Em `/app/settings/profile`:
 3. Remove memberships restantes.
 4. Anonimiza nome/e-mail, marca `banned` e apaga a imagem.
 
-A linha em `users` permanece porque notas e FKs de domínio apontam para o autor. Workspaces de outros membros **não** são apagados. Cancelamento Stripe fica na org (owner) em `/app/settings/billing`, não neste fluxo.
+A linha em `users` permanece porque FKs de domínio apontam para o autor. Workspaces de outros membros **não** são apagados. Cancelamento Stripe fica na org (owner) em `/app/settings/billing`, não neste fluxo.
 
 ## Cookies
 

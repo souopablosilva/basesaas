@@ -1,12 +1,11 @@
 export const ENTITLEMENT_CATALOG = [
-  { key: "module.notes", valueType: "boolean", defaultValue: "true" },
   { key: "limit.members", valueType: "quantity", defaultValue: "3" },
-  { key: "limit.notes", valueType: "quantity", defaultValue: "20" },
   { key: "quota.emails", valueType: "quota", defaultValue: "100" },
 ] as const;
 
 export type FeatureKey = (typeof ENTITLEMENT_CATALOG)[number]["key"];
-export type FeatureValueType = (typeof ENTITLEMENT_CATALOG)[number]["valueType"];
+// "boolean" fica no union mesmo sem entrada no catálogo: flags `module.*` de domínios futuros usam.
+export type FeatureValueType = "boolean" | "quantity" | "quota";
 
 export const PLAN_KEYS = ["starter", "growth", "scale"] as const;
 export type PlanKey = (typeof PLAN_KEYS)[number];
@@ -18,15 +17,13 @@ export const PLAN_DEFINITIONS: Record<PlanKey, { name: string; priceCents: numbe
 };
 
 export const PLAN_ENTITLEMENTS = {
-  starter: { "module.notes": true, "limit.members": 3, "limit.notes": 20, "quota.emails": 100 },
-  growth: { "module.notes": true, "limit.members": 10, "limit.notes": 200, "quota.emails": 1000 },
-  scale: { "module.notes": true, "limit.members": 50, "limit.notes": 10_000, "quota.emails": 10_000 },
+  starter: { "limit.members": 3, "quota.emails": 100 },
+  growth: { "limit.members": 10, "quota.emails": 1000 },
+  scale: { "limit.members": 50, "quota.emails": 10_000 },
 } as const;
 
 export type EntitlementValues = {
-  "module.notes": boolean;
   "limit.members": number;
-  "limit.notes": number;
   "quota.emails": number;
 };
 
@@ -52,9 +49,7 @@ export function formatPlanPrice(cents: number) {
 export function valuesFromPlan(planKey: PlanKey): EntitlementValues {
   const plan = PLAN_ENTITLEMENTS[planKey];
   return {
-    "module.notes": plan["module.notes"],
     "limit.members": plan["limit.members"],
-    "limit.notes": plan["limit.notes"],
     "quota.emails": plan["quota.emails"],
   };
 }

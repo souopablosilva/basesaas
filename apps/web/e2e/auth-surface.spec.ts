@@ -35,6 +35,20 @@ test("home, FAQ, palette and page view stay on our origin", async ({ page }) => 
   await page.getByText("Preciso saber programar?").click();
   await expect(page.getByText("Precisa conversar com o agente")).toBeVisible();
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Criar conta" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Perguntas" }).first()).toBeVisible();
+  const overflows = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  expect(overflows).toBe(false);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/sign-in");
+  await page.getByLabel("E-mail").fill("dev@example.com");
+  await page.getByLabel("Senha").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.waitForURL(/\/app$/);
+
   await page.getByLabel("Tema").selectOption("forest");
   await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.palette)).toBe("forest");
   await expect.poll(() => primaryColor(page)).toContain("#");
@@ -47,13 +61,6 @@ test("home, FAQ, palette and page view stay on our origin", async ({ page }) => 
   await page.getByLabel("Tema").selectOption("ocean");
   await expect.poll(async () => page.evaluate(() => document.documentElement.dataset.palette)).toBe("ocean");
   expect(OCEAN.has(await primaryColor(page))).toBe(true);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
-  await expect(page.getByRole("link", { name: "Criar conta" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Perguntas" }).first()).toBeVisible();
-  const overflows = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-  expect(overflows).toBe(false);
 });
 
 test("sign-in offers a code and a link, and hides Google without keys", async ({ page }) => {

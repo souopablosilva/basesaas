@@ -71,6 +71,13 @@
       "when": 1795806632924,
       "tag": "0009_needy_vargas",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795808690171,
+      "tag": "0010_lonely_rhino",
+      "breakpoints": true
     }
   ]
 }

@@ -39,7 +39,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <nav className="shell">
         <div className="nav-links">
           <Link href="/app">Início</Link>
-          <Link href="/app/notes">Notas</Link>
           {support ? null : (
             <>
               <Link href="/app/settings/members">Equipe</Link>

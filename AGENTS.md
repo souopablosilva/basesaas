@@ -1,6 +1,6 @@
 # BaseSaaS — regras para agentes
 
-Kernel de partida. Domínio do produto não vive na raiz nem em `server/`. Clone, troque `APP_ID` / marca / planos e copie `notes`.
+Kernel de partida. Domínio do produto não vive na raiz nem em `server/`. Clone, troque `APP_ID` / marca / planos e escreva o domínio no padrão tenant-scoped (skill `create-feature`).
 
 ## Secure by design
 
@@ -38,7 +38,7 @@ Kernel de partida. Domínio do produto não vive na raiz nem em `server/`. Clone
 - Stack local: `docker compose up --build -d` (Postgres, migração, seed e Next). O site escuta só em `127.0.0.1` (`WEB_PORT`, padrão 3000). `pnpm dev` continua o caminho com Node no host. Postgres publicado em 127.0.0.1:5433.
 - Deploy: processo Node + `DATABASE_URL`. Railway é o guia (`docs/deploy-railway.md`), não um import no código.
 
-## Copiar o domínio (`notes`)
+## Domínio tenant-scoped
 
 Tabela com `organizationId` NOT NULL + índice composto. List/get filtram pelo scope da sessão. Create/update/delete usam `tenantWriteProcedure` e, se cobrado, `requireEntitlement` / `requireWithinLimit`. UI não manda `organizationId`. Teste de isolamento (dois contextos Playwright ou dois callers) é critério de aceite.
 

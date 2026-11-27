@@ -29,14 +29,6 @@ export async function createOrganization(page: Page, name: string) {
   await page.waitForURL(/\/app$/);
 }
 
-export async function createNote(page: Page, title: string, body = "") {
-  await page.goto("/app/notes");
-  await page.getByLabel("Título").fill(title);
-  if (body) await page.getByLabel("Texto").fill(body);
-  await page.getByRole("button", { name: "Adicionar nota" }).click();
-  await expect(page.getByRole("article").filter({ hasText: title }).first()).toBeVisible();
-}
-
 export async function trpcMutation(
   request: APIRequestContext,
   path: string,

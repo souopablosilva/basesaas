@@ -3,15 +3,12 @@ import { z } from "zod";
 import {
   BillingConfigError,
   countMembersAndPendingInvites,
-  countNotes,
   createBillingPortalSession,
   createOrgCheckout,
-  formatPlanPrice,
   getOrganizationBilling,
   getOrganizationEntitlementValues,
   listPaymentProviders,
-  PLAN_DEFINITIONS,
-  PLAN_ENTITLEMENTS,
+  listPublicPlans,
   PLAN_KEYS,
   resolveEnabledPaymentProviders,
 } from "@saas/billing";
@@ -46,25 +43,19 @@ export const billingRouter = router({
   catalog: publicProcedure.query(async () => {
     const enabled = await enabledPaymentMethods();
     const catalog = listPaymentProviders();
+    const plans = await listPublicPlans();
     return {
       methods: {
         card: enabled.includes("stripe") && Boolean(catalog.find((item) => item.id === "stripe")?.selectable),
         pix: enabled.includes("stripe_pix") && Boolean(catalog.find((item) => item.id === "stripe_pix")?.selectable),
       },
-      plans: PLAN_KEYS.map((key) => ({
-        key,
-        name: PLAN_DEFINITIONS[key].name,
-        priceLabel: formatPlanPrice(PLAN_DEFINITIONS[key].priceCents),
-        interval: key === "starter" ? null : "mês",
-        entitlements: PLAN_ENTITLEMENTS[key],
-      })),
+      plans,
     };
   }),
   summary: tenantProcedure.query(async ({ ctx }) => {
-    const [billing, values, notesUsed, membersUsed, paymentRows] = await Promise.all([
+    const [billing, values, membersUsed, paymentRows] = await Promise.all([
       getOrganizationBilling(ctx.organizationId),
       getOrganizationEntitlementValues(ctx.organizationId),
-      countNotes(ctx.organizationId),
       countMembersAndPendingInvites(ctx.organizationId),
       listIntegrationSelections("payments"),
     ]);
@@ -85,7 +76,6 @@ export const billingRouter = router({
         card: enabled.includes("stripe") && catalog.find((item) => item.id === "stripe")?.selectable === true,
         pix: enabled.includes("stripe_pix") && catalog.find((item) => item.id === "stripe_pix")?.selectable === true,
       },
-      notes: { used: notesUsed, limit: values["limit.notes"] },
       members: { used: membersUsed, limit: values["limit.members"] },
     };
   }),

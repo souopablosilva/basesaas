@@ -37,8 +37,8 @@ export function BillingPanel() {
   return (
     <div className="stack">
       <p>
-        Plano <strong>{data.planKey}</strong> ({data.effectiveStatus}). Notas {data.notes.used}/{data.notes.limit} ·
-        equipe {data.members.used}/{data.members.limit}.
+        Plano <strong>{data.planKey}</strong> ({data.effectiveStatus}). Equipe {data.members.used}/
+        {data.members.limit}.
       </p>
       {data.canManage ? (
         <>

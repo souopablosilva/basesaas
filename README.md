@@ -1,6 +1,6 @@
 # BaseSaaS
 
-Kit interno de partida para SaaS Brasil-first (`pt-BR`, `BRL`, PIX). Clone, preencha o env, escreva o domínio copiando Notas.
+Kit interno de partida para SaaS Brasil-first (`pt-BR`, `BRL`, PIX). Clone, preencha o env e escreva o domínio no padrão tenant-scoped.
 
 Stack: Next.js 16 App Router, Turborepo, pnpm 10, Node 22, PostgreSQL 17, Drizzle, Better Auth, tRPC, Stripe no adapter local.
 
@@ -41,11 +41,10 @@ pnpm dev                     # http://127.0.0.1:3000
 Depois:
 
 1. Grep `APP_ID`, `APP_NAME` e os preços em `packages/billing/src/plans.ts`.
-2. Em `/admin`, ligue e-mail e pagamentos **já configurados no env**.
-3. Copie `notes` (schema + `packages/api/src/notes.ts` + UI) para o domínio do produto.
-4. Apague o sample quando o domínio real existir.
+2. Em `/admin`, ligue e-mail e pagamentos **já configurados no env** e ajuste nome, preço e limites dos planos em `/admin/plans` (a página pública `/pricing` reflete na hora; o valor cobrado vem do Price na Stripe).
+3. Escreva o domínio do produto no padrão tenant-scoped (skill `create-feature`).
 
-Criar conta (senha ≥ 10) → organização → Notas. Convites em Membros; o convidado aceita em `/accept-invite/[id]`. O switcher chama `setActive`. Org nova entra em trial starter (14 dias); o 21º note e o 4º membro no starter são recusados no servidor.
+Criar conta (senha ≥ 10) → organização → app. Convites em Membros; o convidado aceita em `/accept-invite/[id]`. O switcher chama `setActive`. Org nova entra em trial starter (14 dias); o 4º membro no starter é recusado no servidor.
 
 Cobrança: `/app/settings/billing`. Webhook: `POST /api/stripe/webhook` (corpo cru). Sucesso do Checkout **não** libera plano.
 

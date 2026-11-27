@@ -14,13 +14,11 @@ async function upsertCatalog() {
   const db = getDb();
   for (const key of PLAN_KEYS) {
     const definition = PLAN_DEFINITIONS[key];
+    // Seed-only: o /admin edita nome, preço e entitlements. Conflito não sobrescreve.
     await db
       .insert(planDefinitions)
       .values({ key, name: definition.name, status: "active" })
-      .onConflictDoUpdate({
-        target: planDefinitions.key,
-        set: { name: definition.name, status: "active" },
-      });
+      .onConflictDoNothing();
 
     const [existing] = await db
       .select()
@@ -53,10 +51,7 @@ async function upsertCatalog() {
           featureKey,
           value: String(value),
         })
-        .onConflictDoUpdate({
-          target: [planEntitlements.planVersionId, planEntitlements.featureKey],
-          set: { value: String(value) },
-        });
+        .onConflictDoNothing();
     }
   }
 }

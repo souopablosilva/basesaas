@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { auth } from "@saas/auth";
 import { provisionOrganization } from "@saas/billing";
 import { closeDb, getDb } from "@saas/db";
-import { members, notes, organizations, users } from "@saas/db/schema";
+import { members, organizations, users } from "@saas/db/schema";
 
 config({ path: resolve(process.cwd(), ".env") });
 
@@ -58,20 +58,6 @@ async function main() {
   }
 
   await provisionOrganization(org.id);
-
-  const existingNotes = await getDb()
-    .select({ id: notes.id })
-    .from(notes)
-    .where(eq(notes.organizationId, org.id))
-    .limit(1);
-  if (!existingNotes[0]) {
-    await getDb().insert(notes).values({
-      organizationId: org.id,
-      createdByUserId: user.id,
-      title: "Bem-vindo",
-      body: "Este é o domínio de exemplo. Copie o padrão tenant-scoped.",
-    });
-  }
 
   console.log(`Seed ok: ${email} / org ${org.slug}`);
 }

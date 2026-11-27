@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/admin", label: "Visão", icon: "overview" },
   { href: "/admin/orgs", label: "Clientes", icon: "orgs" },
+  { href: "/admin/plans", label: "Planos", icon: "plans" },
   { href: "/admin/settings", label: "Configurações", icon: "settings" },
 ] as const;
 
@@ -49,6 +50,15 @@ function NavIcon({ name }: { name: (typeof ITEMS)[number]["icon"] | "app" }) {
         <path d="M2.5 11.5h11" />
         <circle cx="6" cy="4.5" r="1.55" />
         <circle cx="10.5" cy="11.5" r="1.55" />
+      </svg>
+    );
+  }
+  if (name === "plans") {
+    return (
+      <svg {...common}>
+        <rect x="2" y="2.5" width="12" height="11" rx="1.4" />
+        <path d="M2 6.5h12" />
+        <path d="M5.5 10h5" />
       </svg>
     );
   }

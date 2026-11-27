@@ -21,10 +21,11 @@ export {
   type PlanKey,
 } from "./plans";
 export { ensureEntitlementCatalog } from "./ensure-catalog";
+export { listPlansForAdmin, listPublicPlans, updatePlan } from "./plan-admin";
+export type { AdminPlan, PublicPlan } from "./plan-admin";
 export { provisionOrganization } from "./provision";
 export {
   countMembersAndPendingInvites,
-  countNotes,
   getEffectiveBillingStatus,
   getOrganizationBilling,
   getOrganizationEntitlementValues,

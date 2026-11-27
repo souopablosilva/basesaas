@@ -28,7 +28,6 @@ export default async function PricingPage() {
             </p>
             <ul className="muted">
               <li>{plan.entitlements["limit.members"]} pessoas na equipe</li>
-              <li>{plan.entitlements["limit.notes"].toLocaleString("pt-BR")} notas</li>
               <li>{plan.entitlements["quota.emails"].toLocaleString("pt-BR")} e-mails / mês</li>
             </ul>
             {plan.key === "starter" ? (

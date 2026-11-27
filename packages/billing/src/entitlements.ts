@@ -4,7 +4,6 @@ import {
   entitlementOverrides,
   invitations,
   members,
-  notes,
   organizationBilling,
   planEntitlements,
 } from "@saas/db/schema";
@@ -112,11 +111,6 @@ export async function countMembersAndPendingInvites(organizationId: string) {
     .from(invitations)
     .where(and(eq(invitations.organizationId, organizationId), eq(invitations.status, "pending")));
   return Number(memberRow?.n ?? 0) + Number(inviteRow?.n ?? 0);
-}
-
-export async function countNotes(organizationId: string) {
-  const [row] = await getDb().select({ n: count() }).from(notes).where(eq(notes.organizationId, organizationId));
-  return Number(row?.n ?? 0);
 }
 
 export function isEntitlementError(error: unknown): error is EntitlementError {

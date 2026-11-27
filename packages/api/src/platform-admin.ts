@@ -1,5 +1,6 @@
 import { getDb, getPlatformSettings, savePlatformSettings } from "@saas/db";
 import { organizationBilling, organizations } from "@saas/db/schema";
+import { listPlansForAdmin, updatePlan, PLAN_KEYS } from "@saas/billing";
 import { count, eq, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { platformProcedure } from "./trpc";
@@ -39,6 +40,19 @@ export const platformAdminProcedures = {
     };
   }),
   settings: platformProcedure.query(async () => getPlatformSettings()),
+  plans: platformProcedure.query(async () => listPlansForAdmin()),
+  updatePlan: platformProcedure
+    .input(
+      z.object({
+        key: z.enum(PLAN_KEYS),
+        name: z.string().trim().min(1).max(80),
+        priceCents: z.number().int().min(0).max(100_000_000),
+        members: z.number().int().min(1).max(100_000),
+        emails: z.number().int().min(0).max(10_000_000),
+        active: z.boolean(),
+      }),
+    )
+    .mutation(async ({ input }) => updatePlan(input)),
   updateSettings: platformProcedure
     .input(
       z.object({

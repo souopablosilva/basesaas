@@ -12,12 +12,12 @@ describe("assertWithinLimit", () => {
     expect(() => assertWithinLimit(3, 4, "limit.members")).toThrow(EntitlementError);
   });
 
-  it("rejects the 21st note on starter", () => {
-    expect(() => assertWithinLimit(20, 21, "limit.notes")).toThrow(EntitlementError);
+  it("rejects a quantity above the cap", () => {
+    expect(() => assertWithinLimit(10, 11, "limit.members")).toThrow(EntitlementError);
   });
 
   it("rejects a missing numeric limit", () => {
-    expect(() => assertWithinLimit(true, 1, "limit.notes")).toThrow(EntitlementError);
+    expect(() => assertWithinLimit(true, 1, "limit.members")).toThrow(EntitlementError);
   });
 });
 
@@ -29,11 +29,11 @@ describe("formatPlanPrice", () => {
 });
 
 describe("assertFeatureEnabled", () => {
-  it("allows module.notes when true", () => {
-    expect(() => assertFeatureEnabled(true, "module.notes")).not.toThrow();
+  it("allows a module when true", () => {
+    expect(() => assertFeatureEnabled(true, "module.example")).not.toThrow();
   });
 
   it("rejects a disabled module", () => {
-    expect(() => assertFeatureEnabled(false, "module.notes")).toThrow(EntitlementError);
+    expect(() => assertFeatureEnabled(false, "module.example")).toThrow(EntitlementError);
   });
 });
