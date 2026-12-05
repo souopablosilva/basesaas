@@ -2,7 +2,7 @@
   "name": "@saas/config",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "files": [
     "tsconfig.base.json",
     "tsconfig.next.json"
