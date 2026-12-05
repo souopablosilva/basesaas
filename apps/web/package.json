@@ -2,7 +2,7 @@
   "name": "@saas/web",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack --port 3000 --hostname 127.0.0.1",

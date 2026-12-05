@@ -8,7 +8,7 @@
 | **Status** | Draft |
 | **Público** | Pablo Silva + agentes de código (Grok, Cursor, Codex, Claude) |
 | **Workspace** | `/Users/pablosilva/Programming/repos/basesaas` (vazio no momento desta redação) |
-| **Licença** | Repositório privado, `UNLICENSED` (não publicado; não é MIT) |
+| **Licença** | MIT. Copyright (c) 2026 Pablo Silva. |
 | **Idioma do kit** | Português para docs de agentes e UI; identificadores técnicos em inglês |
 
 ---
@@ -201,7 +201,7 @@ basesaas/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── README.md
-├── LICENSE                    # UNLICENSED (repo privado; não publicar)
+├── LICENSE                    # MIT
 ├── package.json               # scripts turbo: dev, check, test, build, db:*
 ├── pnpm-workspace.yaml
 ├── turbo.json
@@ -1269,7 +1269,7 @@ Feature flags internas v1 (env, não serviço):
 3. **next-intl no v1 ou copy colada?** Default: copy colada pt-BR.
 4. **Passkeys no v1.1?** Plugin existe; não bloqueia v1.
 5. **Nome público do kit** (`basesaas` vs marca). Interno por agora.
-6. **Vender o kit um dia?** Fora do v1. Licença atual = `UNLICENSED` em repo privado. Não tratar como MIT público.
+6. **Vender o kit um dia?** O código é MIT (copyright 2026 Pablo Silva). Comercializar suporte ou uma marca em cima do kit é decisão à parte.
 
 ## Implementer's appendix
 
@@ -1379,7 +1379,7 @@ Cada PR é mergeável sozinho com CI verde. Grafo:
 ### PR 1 — Skeleton do monorepo
 
 - **Título:** `chore: scaffold turborepo, pnpm workspaces e apps/web vazio`
-- **Arquivos:** `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `packages/config/*`, `packages/env/*` mínimo, `apps/web` (página `ok`, `proxy.ts` cookie-only), `.gitignore`, `.nvmrc` (22), `LICENSE` (`UNLICENSED`), `README.md` mínimo, `.github/workflows/ci.yml` (typecheck)
+- **Arquivos:** `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `packages/config/*`, `packages/env/*` mínimo, `apps/web` (página `ok`, `proxy.ts` cookie-only), `.gitignore`, `.nvmrc` (22), `LICENSE` (MIT), `README.md` mínimo, `.github/workflows/ci.yml` (typecheck)
 - **Deps:** nenhuma
 - **Descrição:** Next.js **16**, TypeScript strict, `pnpm check`. Sem auth.
 

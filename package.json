@@ -1,7 +1,7 @@
 {
   "name": "basesaas",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "turbo dev",
